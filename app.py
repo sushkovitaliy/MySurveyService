@@ -39,7 +39,6 @@ def init_database(app):
     # Создание таблиц и заполнение тестовыми данными
     with app.app_context():
         try:
-            db.drop_all()
             db.create_all()
             
             # Создаем администратора
