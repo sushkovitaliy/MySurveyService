@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Мои опросы{% endblock %}
+
+{% block content %}
+<h1>Мои опросы</h1>
+{% if surveys %}
+    {% for survey in surveys %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <h5 class="card-title">{{ survey.title }}</h5>
+            <p class="card-text">{{ survey.description }}</p>
+            <p class="card-text"><small class="text-muted">Вопросов: {{ survey.questions|length }}</small></p>
+            <button type="button" class="btn btn-primary" onclick="window.location.href='{{ url_for('main.results', survey_id=survey.id) }}'">Результаты</button>
+            
+            <form method="POST" action="{{ url_for('main.delete_my_survey', survey_id=survey.id) }}" style="display: inline;">
+                <button type="submit" class="btn btn-danger" onclick="return confirm('Удалить опрос "{{ survey.title }}"? Это действие необратимо!')">
+                    Удалить опрос
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <p>Вы еще не создали ни одного опроса. <a href="{{ url_for('main.create_survey') }}">Создать опрос</a></p>
+    </div>
+{% endif %}
+{% endblock %}

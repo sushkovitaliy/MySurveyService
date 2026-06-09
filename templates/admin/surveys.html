@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Управление опросами{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Управление опросами</h1>
+        <a href="{{ url_for('main.index') }}" class="btn btn-secondary">На главную</a>
+    </div>
+    
+    <div class="alert alert-info">
+        <strong>Информация:</strong> Здесь показаны опросы других пользователей. 
+        Свои опросы вы можете удалить в разделе <a href="{{ url_for('main.my_surveys') }}">"Мои опросы"</a>.
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Список опросов пользователей</h5>
+        </div>
+        <div class="card-body">
+            {% if surveys %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Название</th>
+                            <th>Автор</th>
+                            <th>Статус автора</th>
+                            <th>Вопросов</th>
+                            <th>Ответов</th>
+                            <th>Дата создания</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for survey in surveys %}
+                        <tr class="{% if survey.author.is_blocked %}table-warning{% endif %}">
+                            <td>{{ survey.id }}</td>
+                            <td>{{ survey.title }}</td>
+                            <td>{{ survey.author.username }}</td>
+                            <td>
+                                {% if survey.author.is_blocked %}
+                                    <span class="badge bg-danger">Заблокирован</span>
+                                {% else %}
+                                    <span class="badge bg-success">Активен</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ survey.questions|length }}</td>
+                            <td>
+                                {% set answers_count = namespace(total=0) %}
+                                {% for question in survey.questions %}
+                                    {% set answers_count.total = answers_count.total + question.answers|length %}
+                                {% endfor %}
+                                {{ answers_count.total }}
+                            </td>
+                            <td>{{ survey.created_at.strftime('%d.%m.%Y') if survey.created_at else 'Н/Д' }}</td>
+                            <td>
+                                <form method="POST" action="{{ url_for('main.admin_delete_survey', survey_id=survey.id) }}" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Удалить опрос "{{ survey.title }}" пользователя {{ survey.author.username }}? Это действие необратимо!')">
+                                        Удалить опрос
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                Нет опросов других пользователей.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

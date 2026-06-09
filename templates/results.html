@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Результаты: {{ survey.title }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Результаты опроса: {{ survey.title }}</h1>
+    <p><strong>Автор:</strong> {{ survey.author.username }}</p>
+    <p><strong>Описание:</strong> {{ survey.description }}</p>
+    <hr>
+    
+    {% for q_id, data in results.items() %}
+        <div style="margin-bottom: 40px; padding: 20px; border: 1px solid #3a4055; border-radius: 8px;">
+            <h3>Вопрос: {{ data.question_text }}</h3>
+            <p><strong>Тип вопроса:</strong> 
+                {% if data.question_type == 'text' %}
+                    📝 Текстовый ответ
+                {% elif data.question_type == 'single' %}
+                    🔘 Одиночный выбор
+                {% elif data.question_type == 'multiple' %}
+                    ☑️ Множественный выбор
+                {% endif %}
+            </p>
+            <p><strong>Всего ответов:</strong> {{ data.total_answers }}</p>
+            
+            {% if data.answer_counts %}
+                <h4>Статистика ответов:</h4>
+                <div style="margin: 15px 0;">
+                    {% for answer, count in data.answer_counts.items() %}
+                        <div style="margin-bottom: 10px;">
+                            <strong>{{ answer }}</strong>
+                            <div style="display: inline-block; margin-left: 10px;">
+                                {{ count }} раз(а) 
+                                ({{ (count / data.total_answers * 100)|round(1) }}%)
+                            </div>
+                            <div style="background: #e2e8f0; border-radius: 5px; overflow: hidden; margin-top: 5px;">
+                                <div style="background: #667eea; width: {{ (count / data.total_answers * 100) }}%; height: 20px;"></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            
+            <details>
+                <summary style="cursor: pointer; color: #667eea; margin-top: 10px;">
+                    Показать все ответы ({{ data.total_answers }})
+                </summary>
+                <ul style="margin-top: 10px; margin-left: 20px; max-height: 300px; overflow-y: auto;">
+                    {% for answer in data.answers %}
+                        <li style="margin-bottom: 5px;">{{ answer }}</li>
+                    {% endfor %}
+                </ul>
+            </details>
+            
+            {% if data.has_other %}
+                <div class="alert alert-info" style="margin-top: 10px; padding: 10px; background: #0c6192; border-radius: 5px;">
+                    <strong>Информация:</strong> В этом вопросе есть вариант "Другое"
+                </div>
+            {% endif %}
+        </div>
+    {% else %}
+        <p>Пока нет ответов на этот опрос.</p>
+    {% endfor %}
+    
+    <div style="margin-top: 30px;">
+        <a href="{{ url_for('main.index') }}" class="btn">← На главную</a>
+        {% if survey.author_id == current_user.id %}
+            <a href="{{ url_for('main.my_surveys') }}" class="btn btn-success">Мои опросы</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

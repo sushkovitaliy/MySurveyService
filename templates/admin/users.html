@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Управление пользователями{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Управление пользователями</h1>
+        <a href="{{ url_for('main.index') }}" class="btn btn-secondary">На главную</a>
+    </div>
+    
+    <div class="alert alert-info">
+        <strong>Администратор:</strong> Здесь вы можете блокировать/разблокировать пользователей и удалять их со всеми опросами.
+        Заблокированные пользователи не могут создавать новые опросы и проходить существующие.
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Список пользователей</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Имя пользователя</th>
+                            <th>Email</th>
+                            <th>Роль</th>
+                            <th>Статус</th>
+                            <th>Опросов создано</th>
+                            <th>Дата регистрации</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr class="{% if user.is_blocked %}table-danger{% endif %}">
+                            <td>{{ user.id }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.email }}</td>
+                            <td>
+                                {% if user.is_admin() %}
+                                    <span class="badge bg-danger">Администратор</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Пользователь</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if user.is_blocked %}
+                                    <span class="badge bg-danger">Заблокирован</span>
+                                {% else %}
+                                    <span class="badge bg-success">Активен</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ user.surveys|length }}</td>
+                            <td>{{ user.created_at.strftime('%d.%m.%Y') if user.created_at else 'Н/Д' }}</td>
+                            <td>
+                                {% if not user.is_admin() %}
+                                    {% if user.is_blocked %}
+                                        <form method="POST" action="{{ url_for('main.unblock_user', user_id=user.id) }}" style="display: inline;">
+                                            <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Разблокировать пользователя {{ user.username }}?')">
+                                                🔓 Разблокировать
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <form method="POST" action="{{ url_for('main.block_user', user_id=user.id) }}" style="display: inline;">
+                                            <button type="submit" class="btn btn-sm btn-warning" onclick="return confirm('Заблокировать пользователя {{ user.username }}?')">
+                                                🔒 Заблокировать
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                    
+                                    <form method="POST" action="{{ url_for('main.delete_user', user_id=user.id) }}" style="display: inline;">
+                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Удалить пользователя {{ user.username }} и все его опросы? Это действие необратимо!')">
+                                            Удалить
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <span class="text-muted">Недоступно</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

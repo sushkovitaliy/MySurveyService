@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Создание опроса{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>➕ Создать новый опрос</h2>
+    <form method="POST" id="surveyForm">
+        <label for="title">Название опроса *</label>
+        <input type="text" name="title" id="title" required>
+        
+        <label for="description">Описание</label>
+        <textarea name="description" id="description" rows="3"></textarea>
+        
+        <div id="questions">
+            <h3>Вопросы:</h3>
+            <div class="question-item" data-index="0">
+                <label>Вопрос 1 *</label>
+                <input type="text" name="question_text[]" required style="margin-bottom: 10px;">
+                
+                <label>Тип вопроса:</label>
+                <select name="question_type[]" onchange="toggleOptions(this, 0)" style="margin-bottom: 10px;">
+                    <option value="text">📝 Текстовый ответ</option>
+                    <option value="single">🔘 Выбор одного из многих</option>
+                    <option value="multiple">☑️ Выбор нескольких из многих</option>
+                </select>
+                
+                <div class="options-container" id="options-container-0" style="display: none; margin-bottom: 10px;">
+                    <label>Варианты ответов:</label>
+                    <div class="options-list" id="options-list-0">
+                        <div class="option-item">
+                            <input type="text" name="options_0[]" placeholder="Вариант 1" style="margin-bottom: 5px;">
+                        </div>
+                    </div>
+                    <button type="button" onclick="addOption(0)" class="btn-sm" style="background: #48bb78; margin-top: 5px;">+ Добавить вариант</button>
+                    <div style="margin-top: 10px;">
+                        <label>
+                            <input type="checkbox" name="has_other_0" value="on">
+                            Добавить вариант "Другое" (с текстовым полем)
+                        </label>
+                    </div>
+                </div>
+                
+                <button type="button" onclick="removeQuestion(this)" class="btn-sm" style="background: #e53e3e; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">Удалить вопрос</button>
+                <hr style="margin: 15px 0;">
+            </div>
+        </div>
+        
+        <div style="display: flex; gap: 15px; margin-top: 20px;">
+            <button type="button" onclick="addQuestion()" class="btn" style="background: #48bb78;">+ Добавить вопрос</button>
+            <button type="submit" class="btn">Создать опрос</button>
+            <button type="button" class="btn btn-danger" onclick="window.location.href='{{ url_for('main.index') }}'">Отмена</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    let nextQuestionIndex = 1;
+    
+    function addQuestion() {
+        const questionsDiv = document.getElementById('questions');
+        const currentIndex = document.querySelectorAll('.question-item').length;
+        const questionNumber = currentIndex + 1;
+        
+        const newQuestion = document.createElement('div');
+        newQuestion.className = 'question-item';
+        newQuestion.setAttribute('data-index', currentIndex);
+        newQuestion.style.marginTop = '15px';
+        newQuestion.style.padding = '10px';
+        newQuestion.style.border = '1px solid #e2e8f0';
+        newQuestion.style.borderRadius = '8px';
+        newQuestion.innerHTML = `
+            <label>Вопрос ${questionNumber} *</label>
+            <input type="text" name="question_text[]" required style="margin-bottom: 10px;">
+            
+            <label>Тип вопроса:</label>
+            <select name="question_type[]" onchange="toggleOptions(this, ${currentIndex})" style="margin-bottom: 10px;">
+                <option value="text">📝 Текстовый ответ</option>
+                <option value="single">🔘 Выбор одного из многих</option>
+                <option value="multiple">☑️ Выбор нескольких из многих</option>
+            </select>
+            
+            <div class="options-container" id="options-container-${currentIndex}" style="display: none; margin-bottom: 10px;">
+                <label>Варианты ответов:</label>
+                <div class="options-list" id="options-list-${currentIndex}">
+                    <div class="option-item">
+                        <input type="text" name="options_${currentIndex}[]" placeholder="Вариант 1" style="margin-bottom: 5px;">
+                    </div>
+                </div>
+                <button type="button" onclick="addOption(${currentIndex})" class="btn-sm" style="background: #48bb78; margin-top: 5px;">+ Добавить вариант</button>
+                <div style="margin-top: 10px;">
+                    <label>
+                        <input type="checkbox" name="has_other_${currentIndex}" value="on">
+                        Добавить вариант "Другое" (с текстовым полем)
+                    </label>
+                </div>
+            </div>
+            
+            <button type="button" onclick="removeQuestion(this)" class="btn-sm" style="background: #e53e3e; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; margin-top: 10px;">Удалить вопрос</button>
+            <hr style="margin: 15px 0;">
+        `;
+        questionsDiv.appendChild(newQuestion);
+    }
+    
+    function toggleOptions(select, index) {
+        const container = document.getElementById(`options-container-${index}`);
+        if (select.value === 'single' || select.value === 'multiple') {
+            container.style.display = 'block';
+        } else {
+            container.style.display = 'none';
+        }
+    }
+    
+    function addOption(questionIndex) {
+        const optionsList = document.getElementById(`options-list-${questionIndex}`);
+        const optionCount = optionsList.children.length;
+        const newOption = document.createElement('div');
+        newOption.className = 'option-item';
+        newOption.style.marginBottom = '5px';
+        newOption.style.display = 'flex';
+        newOption.style.alignItems = 'center';
+        newOption.style.gap = '10px';
+        newOption.innerHTML = `
+            <input type="text" name="options_${questionIndex}[]" placeholder="Вариант ${optionCount + 1}" style="flex: 1;">
+            <button type="button" onclick="this.parentElement.remove()" style="background: #e53e3e; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">✖️</button>
+        `;
+        optionsList.appendChild(newOption);
+    }
+    
+    function removeQuestion(button) {
+        button.parentElement.remove();
+        updateQuestionNumbers();
+    }
+    
+    function updateQuestionNumbers() {
+        const questions = document.querySelectorAll('.question-item');
+        questions.forEach((question, idx) => {
+            const label = question.querySelector('label:first-child');
+            if (label) {
+                label.textContent = `Вопрос ${idx + 1} *`;
+            }
+        });
+    }
+</script>
+
+{% endblock %}

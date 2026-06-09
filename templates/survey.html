@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+{% block title %}{{ survey.title }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ survey.title }}</h1>
+    <p>{{ survey.description }}</p>
+    <hr>
+    
+    <form method="POST" id="surveyForm" onsubmit="return validateForm()">
+        {% for question in survey.questions %}
+            <div style="margin-bottom: 30px; padding: 15px; border: 1px solid #3a4055; border-radius: 8px;" data-question-id="{{ question.id }}">
+                <label style="font-size: 18px; font-weight: bold;">{{ loop.index }}. {{ question.question_text }}</label>
+                
+                {% if question.question_type.value == 'text' %}
+                    <textarea name="question_{{ question.id }}" 
+                              rows="4" 
+                              placeholder="Введите ваш ответ здесь..." 
+                              style="width: 100%; margin-top: 10px;"></textarea>
+                    <div class="error-message" id="error_text_{{ question.id }}" style="color: red; font-size: 12px; margin-top: 5px; display: none;"></div>
+                
+                {% elif question.question_type.value == 'single' %}
+                    <div style="margin-top: 10px;">
+                        {% for option in question.get_options() %}
+                            <div style="margin-bottom: 8px;">
+                                <label>
+                                    <input type="radio" 
+                                        name="question_{{ question.id }}" 
+                                        value="{{ option }}"
+                                        style="width: auto; margin-right: 8px;">
+                                    {{ option }}
+                                </label>
+                            </div>
+                        {% endfor %}
+                        
+                        {% if question.has_other_option() %}
+                            <div style="margin-bottom: 8px;">
+                                <label>
+                                    <input type="radio" 
+                                        name="question_{{ question.id }}" 
+                                        value="__other__"
+                                        onchange="toggleOtherInput(this, {{ question.id }})"
+                                        style="width: auto; margin-right: 8px;">
+                                    Другое:
+                                </label>
+                                <input type="text" 
+                                    id="other_input_{{ question.id }}" 
+                                    name="question_{{ question.id }}_other" 
+                                    placeholder="Введите ваш вариант"
+                                    style="display: none; width: 70%; margin-top: 5px;">
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="error-message" id="error_{{ question.id }}" style="color: red; font-size: 12px; margin-top: 5px; display: none;"></div>
+
+                {% elif question.question_type.value == 'multiple' %}
+                    <div style="margin-top: 10px;">
+                        {% for option in question.get_options() %}
+                            <div style="margin-bottom: 8px;">
+                                <label>
+                                    <input type="checkbox" 
+                                        name="question_{{ question.id }}" 
+                                        value="{{ option }}"
+                                        style="width: auto; margin-right: 8px;">
+                                    {{ option }}
+                                </label>
+                            </div>
+                        {% endfor %}
+                        
+                        {% if question.has_other_option() %}
+                            <div style="margin-bottom: 8px;">
+                                <label>
+                                    <input type="checkbox" 
+                                        name="question_{{ question.id }}" 
+                                        value="__other__"
+                                        onchange="toggleOtherInput(this, {{ question.id }})"
+                                        style="width: auto; margin-right: 8px;">
+                                    Другое:
+                                </label>
+                                <input type="text" 
+                                    id="other_input_{{ question.id }}" 
+                                    name="question_{{ question.id }}_other" 
+                                    placeholder="Введите ваш вариант"
+                                    style="display: none; width: 70%; margin-top: 5px;">
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+        
+        <div style="display: flex; gap: 15px; margin-top: 20px;">
+            <button type="submit" class="btn">Отправить ответы</button>
+            <button type="button" class="btn btn-danger" onclick="window.location.href='{{ url_for('main.index') }}'">Отмена</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Смена состояния поля "Другое"
+    function toggleOtherInput(radioOrCheckbox, questionId) {
+        const otherInput = document.getElementById(`other_input_${questionId}`);
+        if (radioOrCheckbox.checked) {
+            otherInput.style.display = 'inline-block';
+            otherInput.required = true;
+            otherInput.disabled = false;
+        } else {
+            otherInput.style.display = 'none';
+            otherInput.required = false;
+            otherInput.disabled = true;
+            otherInput.value = '';
+        }
+    }
+    
+    // Валидация текстовых полей textarea
+    function validateTextAnswers() {
+        let isValid = true;
+        document.querySelectorAll('textarea[name^="question_"]').forEach(textarea => {
+            const questionId = textarea.name.split('_')[1];
+            const errorDiv = document.getElementById(`error_text_${questionId}`);
+            
+            if (!textarea.value.trim()) {
+                isValid = false;
+                textarea.style.border = '2px solid #e53e3e';
+                if (errorDiv) {
+                    errorDiv.textContent = 'Пожалуйста, введите ответ';
+                    errorDiv.style.display = 'block';
+                }
+            } else {
+                textarea.style.border = '';
+                if (errorDiv) {
+                    errorDiv.style.display = 'none';
+                }
+            }
+        });
+        return isValid;
+    }
+    
+    // Очистка ошибки при вводе в textarea
+    document.querySelectorAll('textarea[name^="question_"]').forEach(textarea => {
+        textarea.addEventListener('input', function() {
+            const questionId = this.name.split('_')[1];
+            const errorDiv = document.getElementById(`error_text_${questionId}`);
+            if (this.value.trim()) {
+                this.style.border = '';
+                if (errorDiv) {
+                    errorDiv.style.display = 'none';
+                }
+            }
+        });
+    });
+    
+    // Для одиночного выбора (radio): показываем/скрываем поле "Другое" при изменении статуса
+    document.querySelectorAll('input[type="radio"][value="__other__"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            const questionId = this.name.split('_')[1];
+            toggleOtherInput(this, questionId);
+            
+            const name = this.getAttribute('name');
+            document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+                if (r !== this) {
+                    r.required = false;
+                }
+            });
+            if (this.checked) {
+                this.required = true;
+            }
+            
+            const errorDiv = document.getElementById(`error_${questionId}`);
+            if (errorDiv) {
+                errorDiv.style.display = 'none';
+            }
+        });
+    });
+    
+    // Проверка поля "Другое" для radio при выборе
+    document.querySelectorAll('input[type="radio"]:not([value="__other__"])').forEach(radio => {
+        radio.addEventListener('change', function() {
+            const questionId = this.name.split('_')[1];
+            const otherRadio = document.querySelector(`input[name="${this.name}"][value="__other__"]`);
+            const otherInput = document.getElementById(`other_input_${questionId}`);
+            
+            if (otherRadio && otherRadio.checked) {
+                otherRadio.checked = false;
+            }
+
+            if (otherInput && otherInput.style.display === 'inline-block') {
+                otherInput.style.display = 'none';
+                otherInput.required = false;
+                otherInput.disabled = true;
+                otherInput.value = '';
+            }
+
+            const errorDiv = document.getElementById(`error_${questionId}`);
+            if (errorDiv) {
+                errorDiv.style.display = 'none';
+            }
+        });
+    });
+    
+    // Для множественного выбора (checkbox): показываем/скрываем поле "Другое" при изменении статуса
+    document.querySelectorAll('input[type="checkbox"][value="__other__"]').forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const questionId = this.name.split('_')[1];
+            toggleOtherInput(this, questionId);
+        });
+    });
+    
+    // При смене выбора с "Другое" на другой вариант radio - скрываем поле
+    document.querySelectorAll('input[type="radio"]:not([value="__other__"])').forEach(radio => {
+        radio.addEventListener('change', function() {
+            const questionId = this.name.split('_')[1];
+            const otherRadio = document.querySelector(`input[name="${this.name}"][value="__other__"]`);
+            const otherInput = document.getElementById(`other_input_${questionId}`);
+            
+            if (otherRadio && otherRadio.checked) {
+                otherRadio.checked = false;
+            }
+            if (otherInput && otherInput.style.display === 'inline-block') {
+                otherInput.style.display = 'none';
+                otherInput.required = false;
+                otherInput.disabled = true;
+                otherInput.value = '';
+            }
+        });
+    });
+    
+    // Автоматическая отметка "Другое" при вводе текста в поле
+    document.querySelectorAll('input[id^="other_input_"]').forEach(textInput => {
+        textInput.addEventListener('input', function() {
+            const questionId = this.id.split('_')[2];
+            const radio = document.querySelector(`input[name="question_${questionId}"][value="__other__"]`);
+            const checkbox = document.querySelector(`input[name="question_${questionId}[]"][value="__other__"]`);
+            const target = radio || checkbox;
+            
+            if (target && this.value.trim() && !target.checked) {
+                target.checked = true;
+                target.dispatchEvent(new Event('change'));
+            }
+        });
+    });
+    
+    // При очистке поля "Другое" - снимаем отметку
+    document.querySelectorAll('input[id^="other_input_"]').forEach(textInput => {
+        textInput.addEventListener('blur', function() {
+            const questionId = this.id.split('_')[2];
+            const radio = document.querySelector(`input[name="question_${questionId}"][value="__other__"]`);
+            const checkbox = document.querySelector(`input[name="question_${questionId}[]"][value="__other__"]`);
+            const target = radio || checkbox;
+            
+            if (target && target.checked && !this.value.trim()) {
+                target.checked = false;
+                target.dispatchEvent(new Event('change'));
+            }
+        });
+    });
+    
+    // Валидация radio групп
+    function validateRadioGroups() {
+        let isValid = true;
+        document.querySelectorAll('[data-question-id]').forEach(block => {
+            const radioGroup = block.querySelector('input[type="radio"]');
+            if (radioGroup) {
+                const radioName = radioGroup.name;
+                const selectedRadio = document.querySelector(`input[name="${radioName}"]:checked`);
+                const questionId = block.getAttribute('data-question-id');
+                const errorDiv = document.getElementById(`error_${questionId}`);
+                
+                if (!selectedRadio) {
+                    isValid = false;
+                    if (errorDiv) {
+                        errorDiv.textContent = 'Пожалуйста, выберите один из вариантов ответа';
+                        errorDiv.style.display = 'block';
+                    }
+                } else {
+                    // Если выбран вариант "Другое", проверяем что поле не пустое
+                    if (selectedRadio.value === '__other__') {
+                        const otherInput = document.getElementById(`other_input_${questionId}`);
+                        if (otherInput && !otherInput.value.trim()) {
+                            isValid = false;
+                            if (errorDiv) {
+                                errorDiv.textContent = 'Пожалуйста, введите свой вариант ответа';
+                                errorDiv.style.display = 'block';
+                            }
+                        } else {
+                            if (errorDiv) {
+                                errorDiv.style.display = 'none';
+                            }
+                        }
+                    } else {
+                        if (errorDiv) {
+                            errorDiv.style.display = 'none';
+                        }
+                    }
+                }
+            }
+        });
+        return isValid;
+    }
+    
+    // Общая валидация формы
+    function validateForm() {
+        const isTextValid = validateTextAnswers();
+        const isRadioValid = validateRadioGroups();
+        
+        if (!isTextValid || !isRadioValid) {
+            // Прокрутка к первой ошибке
+            const firstError = document.querySelector('.error-message[style*="display: block"]');
+            if (firstError) {
+                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            return false;
+        }
+        return true;
+    }
+</script>
+{% endblock %}

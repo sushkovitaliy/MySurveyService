@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Главная{% endblock %}
+
+{% block content %}
+<h1>Все опросы</h1>
+{% if surveys %}
+    {% for survey in surveys %}
+        <div class="card">
+            <h2>{{ survey.title }}</h2>
+            <p>{{ survey.description }}</p>
+            <p><small>Автор: {{ survey.author.username }}</small></p>
+            <div style="margin-top: 15px;">
+                <a href="{{ url_for('main.take_survey', survey_id=survey.id) }}" class="btn">Пройти опрос</a>
+                {% if current_user.is_authenticated and (survey.author_id == current_user.id) %}
+                    <a href="{{ url_for('main.results', survey_id=survey.id) }}" class="btn btn-success">Результаты</a>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <p>Пока нет ни одного опроса.</p>
+    </div>
+{% endif %}
+{% endblock %}

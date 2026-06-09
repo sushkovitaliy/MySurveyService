@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Survey Service</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e1a;
+            min-height: 100vh;
+            color: #e0e0e0;
+        }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        
+        .navbar {
+            background: #141824;
+            padding: 15px 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #2a2f3f;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        
+        .navbar-brand { 
+            font-size: 24px; 
+            font-weight: 600; 
+            color: #6c8cff; 
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+        
+        .navbar-nav { display: flex; gap: 20px; align-items: center; }
+        
+        .nav-link {
+            color: #c0c0c0;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        
+        .nav-link:hover { 
+            background: #1e2436; 
+            color: #6c8cff;
+        }
+        
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .dropdown-toggle {
+            cursor: pointer;
+        }
+        
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: #141824;
+            min-width: 220px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            border-radius: 8px;
+            z-index: 1000;
+            margin-top: 8px;
+            border: 1px solid #2a2f3f;
+        }
+        
+        .dropdown-menu.show {
+            display: block;
+        }
+        
+        .dropdown-item {
+            color: #c0c0c0;
+            padding: 10px 20px;
+            text-decoration: none;
+            display: block;
+            transition: all 0.2s;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .dropdown-item:hover {
+            background: #1e2436;
+            color: #6c8cff;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #2a2f3f;
+            color: #e0e0e0;
+            text-decoration: none;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .btn:hover { 
+            background: #3a4055;
+            color: #ffffff;
+        }
+        
+        .btn-primary {
+            background: #4a6cf7;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5d7cff;
+        }
+        
+        .btn-danger { 
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .btn-success { 
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .btn-sm {
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+        
+        .alert {
+            padding: 12px 20px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .alert-success { 
+            background: #0d2a1a; 
+            color: #6fcf97; 
+            border: 1px solid #1a4730;
+        }
+        
+        .alert-danger { 
+            background: #2a1215; 
+            color: #e06c75; 
+            border: 1px solid #4a1c22;
+        }
+        
+        .alert-warning { 
+            background: #2a1f12; 
+            color: #e5c07b; 
+            border: 1px solid #4a3a1c;
+        }
+        
+        .alert-info { 
+            background: #122a2a; 
+            color: #61afef; 
+            border: 1px solid #1a4545;
+        }
+        
+        .card {
+            background: #141824;
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid #2a2f3f;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        
+        .card-header {
+            border-bottom: 1px solid #2a2f3f;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .card-header h1, .card-header h2, .card-header h3 {
+            margin: 0;
+            font-weight: 500;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 15px;
+            border: 1px solid #3a4055;
+            border-radius: 6px;
+            background: #1a1e2a;
+            color: #e0e0e0;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #4a6cf7;
+            box-shadow: 0 0 0 2px rgba(74, 108, 247, 0.2);
+        }
+        
+        input::placeholder, textarea::placeholder {
+            color: #5a6075;
+        }
+        
+        label { 
+            font-weight: 500; 
+            margin-bottom: 6px; 
+            display: block;
+            color: #e0e0e0;
+            font-size: 14px;
+        }
+        
+        .question-item {
+            background: #1a1e2a;
+            border: 1px solid #3a4055;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .question-block {
+            background: #1a1e2a;
+            border: 1px solid #3a4055;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .question-block label {
+            color: #ffffff;
+            font-weight: 600;
+        }
+        
+        .question-block .question-label {
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: block;
+        }
+        
+        .option-item {
+            margin: 12px 0;
+            padding: 8px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        
+        .option-item label {
+            color: #e0e0e0;
+            font-weight: normal;
+            cursor: pointer;
+        }
+        
+        .option-item:hover {
+            background: #252a3a;
+        }
+        
+        .options-container {
+            margin-top: 10px;
+        }
+        
+        .survey-item {
+            background: #141824;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.2s;
+            border: 1px solid #2a2f3f;
+        }
+        
+        .survey-item:hover {
+            transform: translateY(-2px);
+            border-color: #4a6cf7;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        
+        .badge-danger { background: #dc3545; color: white; }
+        .badge-success { background: #28a745; color: white; }
+        .badge-secondary { background: #3a4055; color: #c0c0c0; }
+        .badge-primary { background: #4a6cf7; color: white; }
+        .badge-warning { background: #ffc107; color: #1a1e2a; }
+        
+        .table-responsive {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #2a2f3f;
+        }
+        
+        th {
+            background: #1a1e2a;
+            font-weight: 600;
+            color: #e0e0e0;
+        }
+        
+        td {
+            color: #e0e0e0;
+        }
+        
+        .text-muted {
+            color: #7a8095;
+        }
+        
+        .text-white {
+            color: #ffffff;
+        }
+        
+        .mt-4 {
+            margin-top: 20px;
+        }
+        
+        .mb-4 {
+            margin-bottom: 20px;
+        }
+        
+        .mt-2 {
+            margin-top: 10px;
+        }
+        
+        .mb-2 {
+            margin-bottom: 10px;
+        }
+        
+        .d-flex {
+            display: flex;
+        }
+        
+        .justify-content-between {
+            justify-content: space-between;
+        }
+        
+        .align-items-center {
+            align-items: center;
+        }
+        
+        .gap-2 {
+            gap: 10px;
+        }
+        
+        .gap-3 {
+            gap: 15px;
+        }
+        
+        a {
+            color: #6c8cff;
+            text-decoration: none;
+        }
+        
+        a:hover {
+            color: #8cabff;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            color: #ffffff;
+            font-weight: 500;
+        }
+        
+        hr {
+            border: none;
+            height: 1px;
+            background: #2a2f3f;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: #1a1e2a;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid #3a4055;
+        }
+        
+        .stat-number {
+            font-size: 28px;
+            font-weight: 600;
+            color: #4a6cf7;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #7a8095;
+            margin-top: 5px;
+        }
+        
+        .progress {
+            background: #2a2f3f;
+            border-radius: 4px;
+            height: 8px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            background: #4a6cf7;
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: #141824;
+            border-radius: 10px;
+            border: 1px solid #2a2f3f;
+        }
+        
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        input[type="radio"], input[type="checkbox"] {
+            width: auto;
+            margin-right: 8px;
+            margin-bottom: 0;
+            accent-color: #4a6cf7;
+        }
+        
+        .result-item {
+            background: #1a1e2a;
+            border: 1px solid #3a4055;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .answer-stat {
+            margin-bottom: 15px;
+        }
+        
+        .answer-text {
+            color: #e0e0e0;
+            margin-bottom: 5px;
+        }
+        
+        .answer-bar-container {
+            background: #2a2f3f;
+            border-radius: 6px;
+            overflow: hidden;
+            height: 28px;
+        }
+        
+        .answer-bar {
+            background: #4a6cf7;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-size: 12px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <a href="{{ url_for('main.index') }}" class="navbar-brand">Survey Service</a>
+            <div class="navbar-nav">
+                {% if current_user.is_authenticated %}
+                    <span>{{ current_user.username }} ({{ current_user.role.value }})</span>
+                    <a href="{{ url_for('main.my_surveys') }}" class="nav-link">Мои опросы</a>
+                    <a href="{{ url_for('main.create_survey') }}" class="nav-link">➕ Создать</a>
+                    
+                    <!-- Админ-панель -->
+                    {% if current_user.is_admin() %}
+                    <div class="dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" onclick="toggleDropdown(event)">Админ-панель</a>
+                        <div class="dropdown-menu" id="adminDropdown">
+                            <a href="{{ url_for('main.admin_users') }}" class="dropdown-item">Управление пользователями</a>
+                            <a href="{{ url_for('main.admin_surveys') }}" class="dropdown-item">Управление опросами</a>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <a href="{{ url_for('main.logout') }}" class="nav-link">Выйти</a>
+                {% else %}
+                    <a href="{{ url_for('main.login') }}" class="nav-link">Войти</a>
+                    <a href="{{ url_for('main.register') }}" class="nav-link">Регистрация</a>
+                {% endif %}
+            </div>
+        </nav>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </div>
+    
+    <script>
+        // Функция для toggle выпадающего меню
+        function toggleDropdown(event) {
+            event.preventDefault();
+            const dropdown = document.getElementById('adminDropdown');
+            dropdown.classList.toggle('show');
+        }
+        
+        // Закрывать выпадающее меню при клике вне его
+        window.onclick = function(event) {
+            if (!event.target.matches('.dropdown-toggle')) {
+                const dropdowns = document.getElementsByClassName('dropdown-menu');
+                for (let i = 0; i < dropdowns.length; i++) {
+                    if (dropdowns[i].classList.contains('show')) {
+                        dropdowns[i].classList.remove('show');
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
